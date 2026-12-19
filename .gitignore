@@ -1,0 +1,72 @@
+# Local settings, credentials and raw database exports
+/Config.properties
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.jks
+*.sql
+!/database/init.sql
+*.sql.gz
+*.dump
+
+# Compiled output, logs and temporary files
+/build/
+/dist/
+/out/
+/runtime-classes/
+/target/
+/logs/
+*.class
+*.log
+*.tmp
+*.swp
+*.bak
+*.bak-*
+*~
+/backups/
+/work/
+/*.jar
+*.zip
+*.rar
+!/data/map/eff_map/eff_map.rar
+*.7z
+*.tar.gz
+
+# Extracted application and dependency archives in the project root
+/com/
+/lombok/
+/META-INF/
+/models/
+/nro/
+/org/
+/SCL.lombok/
+/AUTHORS
+/changelog.txt
+/latestchanges.html
+/LICENSE
+/release-timestamp.txt
+
+# Duplicate or unused dependencies in the original distribution
+/lib/lombok.jar
+/lib/bson-5.1.3.jar
+/lib/mongodb-driver-core-5.1.3.jar
+/lib/mongodb-driver-sync-5.1.3.jar
+/lib/log4j-1.2.17.jar
+/lib/java-json.jar
+
+# Local reference material and server state
+/item.xlsx
+/Lệnh admin.docx
+/maintenanceConfig.txt
+
+# Editor and OS metadata
+/.vscode/
+/.idea/
+/nbproject/private/
+*.iml
+.DS_Store
+Thumbs.db
+Desktop.ini

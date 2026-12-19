@@ -1,0 +1,5 @@
+# The server reads binary resources, including files without an extension.
+data/** binary
+*.jar binary
+*.bat text eol=crlf
+*.sql text eol=lf
