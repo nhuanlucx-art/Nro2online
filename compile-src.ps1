@@ -28,7 +28,8 @@ if (-not (Test-Path -LiteralPath $lombokJar -PathType Leaf)) {
 
 New-Item -ItemType Directory -Force -Path $runClasses | Out-Null
 $argumentFile = Join-Path $env:TEMP ('teamobi2026-javac-' + [guid]::NewGuid().ToString('N') + '.args')
-$classpath = Join-Path $root 'lib\*'
+# javac does not expand lib\* inside an @argument file.
+$classpath = (Get-ChildItem -LiteralPath (Join-Path $root 'lib') -File -Filter '*.jar').FullName -join [IO.Path]::PathSeparator
 $compilerArguments = @(
     '-encoding', 'UTF-8',
     '-cp', $classpath,
