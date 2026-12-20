@@ -50,10 +50,10 @@ public class BlackGoku extends Boss {
                 }
             }
         } else if (!this.dragonBallDropped && Util.isTrue(80, 100)) {
-            int[] dropItems = {16, 17};
+            int[] dropItems = {16, 17, 927};
             int dropOptional = dropItems[Util.nextInt(0, dropItems.length - 1)];
             ItemMap optionalItemMap = new ItemMap(this.zone, dropOptional,
-                    Util.nextInt(1, 3), x, y, plKill.id);
+                    dropOptional == 927 ? 1 : Util.nextInt(1, 3), x, y, plKill.id);
             Service.gI().dropItemMap(zone, optionalItemMap);
             this.dragonBallDropped = true;
         }

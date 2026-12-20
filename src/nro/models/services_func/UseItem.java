@@ -2073,6 +2073,18 @@ public class UseItem {
     public void OpenHopQuaThuong(Player player, int itemUseiD) {
         if (InventoryService.gI().getCountEmptyBag(player) > 1) {
             Item itemused = InventoryService.gI().findItemBag(player, itemUseiD);
+            if (itemused == null || itemused.quantity < 1) {
+                return;
+            }
+            if (Util.isTrue(1, 125)) {
+                Item iceBall = ItemService.gI().createNewItem((short) 925);
+                if (InventoryService.gI().addItemBag(player, iceBall)) {
+                    InventoryService.gI().subQuantityItemsBag(player, itemused, 1);
+                    InventoryService.gI().sendItemBags(player);
+                    Service.gI().sendThongBao(player, "Bạn nhận được Ngọc rồng băng 1 sao!");
+                }
+                return;
+            }
 
             int[] itemIds = {1772, 1773};
             int randomIndex = (int) (Math.random() * itemIds.length);
@@ -2148,6 +2160,18 @@ public class UseItem {
     public void OpenHopQuaVip(Player player, int itemUseiD) {
         if (InventoryService.gI().getCountEmptyBag(player) > 1) {
             Item itemused = InventoryService.gI().findItemBag(player, itemUseiD);
+            if (itemused == null || itemused.quantity < 1) {
+                return;
+            }
+            if (Util.isTrue(1, 125)) {
+                Item iceBall = ItemService.gI().createNewItem((short) 925);
+                if (InventoryService.gI().addItemBag(player, iceBall)) {
+                    InventoryService.gI().subQuantityItemsBag(player, itemused, 1);
+                    InventoryService.gI().sendItemBags(player);
+                    Service.gI().sendThongBao(player, "Bạn nhận được Ngọc rồng băng 1 sao!");
+                }
+                return;
+            }
 
             int[] itemIds = {1761, 1731, 1732};
             int randomIndex = (int) (Math.random() * itemIds.length);

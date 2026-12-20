@@ -44,6 +44,14 @@ public class Shenron_Service {
     }
 
     public void summonShenron(Player player) {
+        if (player.getSession() == null || !player.getSession().actived) {
+            Service.gI().sendThongBao(player, "Cần kích hoạt tài khoản để ước Rồng Băng.");
+            return;
+        }
+        if (player.nPoint == null || player.nPoint.power <= 200_000_000L) {
+            Service.gI().sendThongBao(player, "Cần trên 200 triệu sức mạnh để ước Rồng Băng.");
+            return;
+        }
         if (player.zone.map.mapId != 0 && player.zone.map.mapId != 7 && player.zone.map.mapId != 14) {
             if (checkShenronBall(player)) {
                 if (player.isShenronAppear || player.shenronEvent != null) {

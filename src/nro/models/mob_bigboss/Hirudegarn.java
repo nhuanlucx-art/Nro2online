@@ -46,6 +46,7 @@ public class Hirudegarn extends BigBoss {
                 }
             }
         } else if (isDie() && (System.currentTimeMillis() - lastTimeDie) > 5000 && lvMob <= 2) {
+            boolean firstTwoForms = lvMob < 2;
             switch (lvMob) {
                 case 0 -> {
                     lvMob = 1;
@@ -65,7 +66,7 @@ public class Hirudegarn extends BigBoss {
                 }
             }
 
-            if (lvMob == 3) {
+            if (firstTwoForms && Util.isTrue(10, 100)) {
                 ItemMap it = new ItemMap(this.zone, 568, 1, this.location.x, this.zone.map.yPhysicInTop(this.location.x,
                         this.location.y - 24), -1);
                 Service.gI().dropItemMap(this.zone, it);

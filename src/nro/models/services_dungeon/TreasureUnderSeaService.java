@@ -41,6 +41,11 @@ public class TreasureUnderSeaService {
     }
 
     public void openBanDoKhoBau(Player player, byte level) {
+        String error = BanDoKhoBau.entryError(player);
+        if (error != null) {
+            Service.gI().sendThongBao(player, error);
+            return;
+        }
         if (level >= 1 && level <= 110) {
             if (player.clan != null && player.clan.BanDoKhoBau == null) {
                 Item item = InventoryService.gI().findItemBag(player, 611);

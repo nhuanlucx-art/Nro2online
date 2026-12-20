@@ -24,7 +24,8 @@ import nro.models.utils.TimeUtil;
 @Data
 public class BanDoKhoBau implements Runnable {
 
-    public static final long POWER_CAN_GO_TO_DBKB = 2000000000;
+    public static final long POWER_CAN_GO_TO_DBKB = 200_000_000L;
+    private static final long MIN_CLAN_SECONDS = 24 * 3600L;
     public static final int AVAILABLE = 50;
     public static final int TIME_BAN_DO_KHO_BAU = 1800000;
     public int id;
@@ -38,6 +39,28 @@ public class BanDoKhoBau implements Runnable {
     private Boss boss;
     private long lastTimeSendNotify;
     private boolean allCharactersDead;
+
+    public static String entryError(Player player) {
+        return entryError(player, System.currentTimeMillis() / 1000L);
+    }
+
+    static String entryError(Player player, long nowSeconds) {
+        var member = player.clanMember;
+        if (player.clan == null || member == null || member.clan != player.clan
+                || member.id != player.id || member.joinTime <= 0) {
+            return "Bạn cần là thành viên bang hội để vào Kho Báu.";
+        }
+        if (player.nPoint == null || player.nPoint.power <= POWER_CAN_GO_TO_DBKB) {
+            return "Bạn cần trên 200 triệu sức mạnh để vào Kho Báu.";
+        }
+        long remaining = member.joinTime + MIN_CLAN_SECONDS - nowSeconds;
+        if (remaining > 0) {
+            long minutes = (remaining + 59) / 60;
+            return "Bạn cần ở bang hiện tại đủ 24 giờ để vào Kho Báu. Còn "
+                    + minutes / 60 + " giờ " + minutes % 60 + " phút.";
+        }
+        return null;
+    }
 
     public void addZone(Zone zone) {
         this.zones.add(zone);

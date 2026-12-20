@@ -94,8 +94,7 @@ public class QuyLaoKame extends Npc {
             ArrayList<String> menu = new ArrayList<>();
             if (!player.canReward) {
                 menu.add("Nói\nchuyện");
-                menu.add("Hồi tất cả skill");
-               // menu.add("Đổi điểm\nsự kiện\n[" + player.event.getEventPoint() + "]");
+                menu.add("Đổi điểm\nsự kiện\n[" + player.event.getEventPoint() + "]");
                // menu.add("Nhận quà\nKOL");
              //  menu.add("Nhận quà\nKOL VIP");
                 if (ruacon != null && ruacon.quantity >= 1) {
@@ -162,18 +161,9 @@ public class QuyLaoKame extends Npc {
                 handleTalk(player);
                 break;
             case 1:
-                handleResetAllSkills(player);
-                break;
-            case 2:
                 ShopService.gI().opendShop(player, "SHOP_DOI_DIEM", false);
                 break;
-            case 3:
-                handleKOLQuest(player, false);
-                break;
-            case 4:
-                handleKOLQuest(player, true);
-                break;
-            case 5:
+            case 2:
                 handleTradeRuacon(player);
                 break;
         }
@@ -201,7 +191,6 @@ public class QuyLaoKame extends Npc {
         menu.add("Học\nKỹ năng");
         if (player.clan != null) {
             menu.add("Kho báu\ndưới biển");
-            menu.add("Bang hội");
             if (player.clan.isLeader(player)) {
                 menu.add("Giải tán\nbang hội");
             }
@@ -278,9 +267,7 @@ public class QuyLaoKame extends Npc {
                 break;
             default:
                 if (player.clan != null) {
-                    if (select == 3) {
-                        handleClanMapChange(player);
-                    } else if (player.clan.isLeader(player) && select == 4) {
+                    if (player.clan.isLeader(player) && select == 3) {
                         handleClanDissolution(player);
                     }
                 }
@@ -340,15 +327,7 @@ public class QuyLaoKame extends Npc {
         } else if (select == 1) {
             Service.gI().showMyTopClanBDKB(player);
         } else if (select == 2) {
-            if (player.isAdmin() || player.nPoint.power >= BanDoKhoBau.POWER_CAN_GO_TO_DBKB) {
-                if (player.clan.BanDoKhoBau != null) {
-                    ChangeMapService.gI().goToDBKB(player);
-                } else {
-                    this.npcChat(player, "Bang hội của con hiện không có hang kho báu đang hoạt động.");
-                }
-            } else {
-                this.npcChat(player, "Yêu cầu sức mạnh lớn hơn " + Util.numberToMoney(BanDoKhoBau.POWER_CAN_GO_TO_DBKB));
-            }
+            ChangeMapService.gI().goToDBKB(player);
         }
     }
 
@@ -358,14 +337,11 @@ public class QuyLaoKame extends Npc {
         } else if (select == 1) {
             Service.gI().showTopClanBDKB(player);
         } else if (select == 2) {
-            if (player.clan == null) {
-                Service.gI().sendThongBao(player, "Hãy vào bang hội trước");
-                return;
-            }
-            if (player.isAdmin() || player.nPoint.power >= BanDoKhoBau.POWER_CAN_GO_TO_DBKB) {
+            String error = BanDoKhoBau.entryError(player);
+            if (error == null) {
                 Input.gI().createFormChooseLevelBDKB(player);
             } else {
-                this.npcChat(player, "Yêu cầu sức mạnh lớn hơn " + Util.numberToMoney(BanDoKhoBau.POWER_CAN_GO_TO_DBKB));
+                this.npcChat(player, error);
             }
         }
     }

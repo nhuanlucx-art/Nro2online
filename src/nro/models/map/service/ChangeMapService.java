@@ -1,5 +1,6 @@
 package nro.models.map.service;
 import nro.models.map.phoban.RedRibbonHQ;
+import nro.models.map.phoban.BanDoKhoBau;
 
 import nro.models.boss.event_noel.OngGiaNoel;
 import nro.models.consts.ConstMap;
@@ -863,6 +864,11 @@ public class ChangeMapService {
     }
 
     public void goToDBKB(Player player) {
+        String error = BanDoKhoBau.entryError(player);
+        if (error != null || player.clan.BanDoKhoBau == null) {
+            Service.gI().sendThongBao(player, error != null ? error : "Bang hội chưa mở Kho Báu.");
+            return;
+        }
         if (!player.idMark.isGoToBDKB()) {
             if (Util.isAfterMidnight(player.lastTimeJoinBDKB)) {
                 player.timesPerDayBDKB = 1;
@@ -911,6 +917,13 @@ public class ChangeMapService {
         }
         if (zoneJoin.map.mapId == -1 || zoneJoin.map.mapId == -1) {
             return null;
+        }
+        if (!player.isPet && !player.isBoss && MapService.gI().isMapBanDoKhoBau(zoneJoin.map.mapId)) {
+            BanDoKhoBau raid = player.clan == null ? null : player.clan.BanDoKhoBau;
+            if (raid == null || !raid.isOpened || raid.getMapById(zoneJoin.map.mapId) != zoneJoin
+                    || BanDoKhoBau.entryError(player) != null) {
+                return null;
+            }
         }
         if (player.isPet || player.isBoss || player.getSession() != null && player.isAdmin()) {
             return zoneJoin;

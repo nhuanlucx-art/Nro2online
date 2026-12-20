@@ -47,7 +47,7 @@ public class ChiChi extends Npc {
                     "Top Sức Mạnh",
                     "Top Nhiệm Vụ",
                     "Top Ủng Hộ",
-                    //"Cửa hàng",
+                    "Cửa hàng",
                     "Đóng");
         }
     }
@@ -75,7 +75,7 @@ public class ChiChi extends Npc {
                     showTop(player, getTopTasks());
                 case 2 ->
                     showTop(player, getTopRecharge());
-                case 9 ->
+                case 3 ->
                     ShopService.gI().opendShop(player, "SHOP_CHI_CHI", false);
             }
         }

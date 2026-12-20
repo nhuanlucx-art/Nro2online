@@ -208,7 +208,6 @@ public final class MobExperienceTest {
     private static void originalDungeonRewards() {
         for (int id : new int[]{53, 62, 135, 138, 141}) {
             Zone z = zone(id);
-            boolean treasure = id == 135 || id == 138;
             if (id >= 135) z.dungeonLevel = 1;
             Mob target = mob(z, ConstMob.LINH_DOC_NHAN, 8, 40000, 25);
             Player p = player(z, 55 * BILLION);
@@ -218,25 +217,29 @@ public final class MobExperienceTest {
             pet.nPoint.power = 55 * BILLION;
             for (int rate : new int[]{1, 2, 10}) {
                 Manager.RATE_EXP_SERVER = (byte) rate;
-                int minimum = id == 141 ? rate : 1;
+                int preview = id == 141 ? rate : 2 * rate;
+                int gain = id == 141 ? rate : Math.max(1, preview / 10);
                 long before = p.nPoint.power;
+                long tnBefore = p.nPoint.tiemNang;
                 long petBefore = pet.nPoint.power;
-                check(rate, target.getTiemNangForPlayer(p, 1000), "preview " + id);
+                check(0, target.rewardHit(p, 0), "miss " + id);
+                check(preview, target.getTiemNangForPlayer(p, 1000), "preview " + id);
                 target.rewardHit(p, 1000);
-                check(minimum, p.nPoint.power - before, "direct " + id);
+                check(gain, p.nPoint.power - before, "direct " + id);
                 target.rewardHit(pet, 1000);
-                check(id == 141 ? rate : Math.max(1, 2 * rate / 10), pet.nPoint.power - petBefore, "pet " + id);
-                check(2 * minimum, p.nPoint.power - before, "share " + id);
-                Player sameLevel = player(z, id >= 135 ? 2 * BILLION : 2_000_000);
+                check(id == 141 ? rate : Math.max(1, 2 * preview / 10), pet.nPoint.power - petBefore, "pet " + id);
+                check(2 * gain, p.nPoint.power - before, "share " + id);
+                check(2 * gain, p.nPoint.tiemNang - tnBefore, "TN " + id);
+                Player sameLevel = player(z, id == 141 ? 2 * BILLION : 2_000_000);
                 target.rewardHit(sameLevel, 1000);
-                check((treasure ? 679 : id == 141 ? 250 : 816) * rate, sameLevel.nPoint.tiemNang, "base " + id);
+                check((id == 141 ? 250 : 1632) * rate, sameLevel.nPoint.tiemNang, "base " + id);
                 if (id != 141) {
                     Player master = player(z, 20 * BILLION);
                     Pet low = master.pet = new Pet(master);
                     low.zone = z;
                     low.nPoint.power = 2_000_000;
                     target.rewardHit(low, 1000);
-                    long base = (treasure ? 1224 : 816) * rate;
+                    long base = 1632L * rate;
                     check(2 * base, low.nPoint.tiemNang, "original pet " + id);
                     check(base * 80 / 100, master.nPoint.tiemNang, "original share " + id);
                 }
@@ -289,8 +292,24 @@ public final class MobExperienceTest {
         Mob pirate = mob(zone, ConstMob.LINH_DOC_NHAN, 8, Integer.MAX_VALUE, 25);
         zone.dungeonLevel = 1;
         pirate.rewardHit(p, 1_000_000_000L);
-        check(6_673_824_930L, p.nPoint.tiemNang, "large reward");
+        check(8_898_433_240L, p.nPoint.tiemNang, "large reward");
         check(p.nPoint.tiemNang, p.received, "client and server agree");
+    }
+
+    private static void dungeonLevelGaps() {
+        Manager.RATE_EXP_SERVER = 1;
+        long[] powers = {2_000_000, 2 * BILLION, 10 * BILLION, 20 * BILLION, 30 * BILLION, 40 * BILLION, 55 * BILLION};
+        long[] gains = {160800, 89332, 61846, 49476, 37107, 1, 1};
+        for (int id : new int[]{53, 135}) {
+            Zone z = zone(id);
+            Mob target = mob(z, ConstMob.LINH_DOC_NHAN, 8, 1_000_000, 25);
+            for (int i = 0; i < powers.length; i++) {
+                Player p = player(z, powers[i]);
+                target.rewardHit(p, 100_000);
+                check(gains[i], p.nPoint.tiemNang, "TN " + id + " power " + powers[i]);
+                check(gains[i], p.nPoint.power - powers[i], "SM " + id + " power " + powers[i]);
+            }
+        }
     }
 
     public static void main(String[] args) {
@@ -317,6 +336,7 @@ public final class MobExperienceTest {
         weakMobSharing(zone(5));
         minimumExp(zone(5));
         originalDungeonRewards();
+        dungeonLevelGaps();
         System.out.println("PASS MobExperienceTest");
     }
 }

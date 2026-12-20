@@ -986,6 +986,7 @@ public class PlayerDAO {
                 }
                 dataArray.add(player.christmasMobKills);
                 dataArray.add(player.nextSantaTriggerAt);
+                dataArray.add(player.iceDragonWishes);
                 String dataEvent = dataArray.toJSONString();
                 dataArray.clear();
 

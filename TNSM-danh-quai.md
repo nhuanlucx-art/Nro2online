@@ -28,9 +28,9 @@ Sau khi chỉnh, khởi động lại bằng `run.bat` để biên dịch mã ng
 3. Áp dụng bảng chênh lệch dưới đây. Nếu người đánh cao hơn quái từ 6 cấp, mỗi đòn có thưởng nhận đúng 1 điểm nhân hệ số EXP server, kể cả khi có bùa. Nếu sư phụ cao hơn quái từ 6 cấp, phần sư phụ nhận từ đệ tử cũng bằng mức này. Các trường hợp khác tính phần chia từ một nửa thưởng của đệ tử, có xét cấp của sư phụ. Khi hợp thể chỉ sư phụ nhận điểm.
 4. Sau các mốc giảm từ 20 tỷ, mức thưởng dương tối thiểu bằng hệ số EXP hiện tại cho cả sư phụ và đệ tử. Ví dụ ở x2, mức +1 thành +2 sức mạnh và +2 tiềm năng. Nếu chỉ còn thiếu 1 điểm đến trần thì chỉ cộng 1. Đòn trượt và phần chia bằng 0 vẫn là 0.
 
-**Doanh Trại (53–62) và Bản Đồ Kho Báu (135–138)** dùng công thức riêng của bản 16/12 thay cho cả bốn bước trên. Lấy cấp danh hiệu trừ cấp gốc của quái. Nếu cao hơn 5 cấp thì điểm cơ bản là 1. Nếu không, cộng 0,05% HP tối đa vào sát thương, lấy phần nguyên rồi chia cho `1,25 + phần nguyên(|chênh lệch cấp| / 2)`. Lấy phần nguyên, tối thiểu 1. Không dùng tỷ lệ của loại quái hoặc quy đổi cấp theo độ khó.
+**Doanh Trại (53–62) và Bản Đồ Kho Báu (135–138)** so cấp danh hiệu của người đánh hoặc đệ tử với cấp gốc của quái. Đòn trượt nhận 0. Nếu người đánh cao hơn quái từ 6 cấp, điểm cơ bản là 1. Các trường hợp khác cộng 0,05% HP tối đa của quái vào sát thương, lấy phần nguyên rồi chia cho `1,25 + phần nguyên(|chênh lệch cấp| / 2)`. Lấy phần nguyên, tối thiểu 1. Cả hai phó bản đều bỏ qua tỷ lệ của loại quái và cấp quy đổi theo độ khó.
 
-Sau đó áp dụng các hệ số gốc gồm thưởng Kho Báu ×1,5, EXP server và đệ tử ×2 khi phù hợp. Sư phụ nhận một nửa điểm của đệ tử trước giảm theo mốc sức mạnh, không xét lại cấp sư phụ. Mỗi bên vẫn chịu giới hạn sức mạnh riêng. Giữ số nguyên 64 bit để tránh tràn điểm khi thưởng lớn.
+Doanh Trại và Kho Báu đều nhân điểm ×2 một lần, sau đó áp dụng EXP server và hệ số ×2 cho đệ tử. Sư phụ nhận một nửa điểm của đệ tử trước giảm theo mốc sức mạnh, không xét lại cấp sư phụ. Mỗi bên vẫn chịu giới hạn sức mạnh riêng. Giữ số nguyên 64 bit để tránh tràn điểm khi thưởng lớn.
 
 | Độ lệch | Ngang | 1 | 2 | 3 | 4 | 5 | Từ 6 |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |

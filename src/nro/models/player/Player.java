@@ -357,6 +357,7 @@ public class Player implements Runnable {
     public int eventPointType4;
     public int eventPointType5;
     public int eventPointType6;
+    public int iceDragonWishes;
     public boolean checkDailyReward;
     public boolean checkTopReward1;
     public boolean checkTopReward2;

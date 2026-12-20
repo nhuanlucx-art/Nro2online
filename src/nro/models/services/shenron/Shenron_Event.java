@@ -165,6 +165,11 @@ public class Shenron_Event {
                         }
                         break;
                     case 1:
+                        if (player.iceDragonWishes < 10) {
+                            Service.gI().sendThongBao(player, "Cần ước đủ 10 bộ Rồng Băng trước khi nhận 1200 ngọc xanh.");
+                            sendBlackGokuhesShenron();
+                            return;
+                        }
                         if (player.eventPointType6 == -1) {
                             Service.gI().sendThongBao(player, "Ngươi đã nhận điều ước ngọc xanh này rồi.");
                             sendBlackGokuhesShenron();
@@ -266,6 +271,10 @@ public class Shenron_Event {
                 }
                 break;
         }
+        if (player.iceDragonWishes < Integer.MAX_VALUE) {
+            player.iceDragonWishes++;
+        }
+        PlayerDAO.updatePlayer(player);
         shenronLeave();
     }
 

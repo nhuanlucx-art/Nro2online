@@ -269,9 +269,9 @@ public class Mob {
         return MapService.gI().isMapDoanhTrai(id) || MapService.gI().isMapBanDoKhoBau(id);
     }
 
-    // Công thức bản 16/12 dùng cấp danh hiệu và cấp gốc, không quy đổi độ khó phó bản.
+    // Doanh Trại và Kho Báu so cấp danh hiệu với cấp gốc của quái.
     private long originalDungeonReward(Player pl, long damage) {
-        if (pl == null || pl.nPoint == null || pl.zone == null || damage < 0
+        if (pl == null || pl.nPoint == null || pl.zone == null || damage <= 0
                 || (pl instanceof Pet pet && pet.master == null)) {
             return 0;
         }

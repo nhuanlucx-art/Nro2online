@@ -1285,6 +1285,9 @@ public class MrBlue {
                         if (dataArray.size() > progressIndex + 1) {
                             player.nextSantaTriggerAt = Long.parseLong(String.valueOf(dataArray.get(progressIndex + 1)));
                         }
+                        if (dataArray.size() > progressIndex + 2) {
+                            player.iceDragonWishes = Math.max(0, Integer.parseInt(String.valueOf(dataArray.get(progressIndex + 2))));
+                        }
                     }
                     player.getPrisonMobGoldRemainingToday();
                 } else {

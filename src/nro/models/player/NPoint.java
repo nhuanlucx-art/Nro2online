@@ -1654,8 +1654,9 @@ public class NPoint {
             if (MapService.gI().AllMap(this.player.zone.map.mapId)) {
                 //  tiemNang *= 10; //x x3 tiềm năng toàn server
             }
-            if (MapService.gI().isMapBanDoKhoBau(this.player.zone.map.mapId)) {
-                tiemNang *= 1.5;
+            int mapId = this.player.zone.map.mapId;
+            if (MapService.gI().isMapBanDoKhoBau(mapId) || MapService.gI().isMapDoanhTrai(mapId)) {
+                tiemNang *= 2;
             }
             if (this.player.cFlag != 0) {
                 if (this.player.cFlag == 8) {
