@@ -2,6 +2,14 @@
 SETLOCAL
 cd /d "%~dp0"
 
+echo Thu muc chay: "%CD%"
+if not exist "Config.properties" (
+    echo Khong tim thay "%CD%\Config.properties".
+    echo Hay dat Config.properties cung thu muc voi run.bat.
+    PAUSE
+    exit /b 1
+)
+
 set "JAVAC_EXE="
 if defined JAVA_HOME if exist "%JAVA_HOME%\bin\javac.exe" set "JAVAC_EXE=%JAVA_HOME%\bin\javac.exe"
 if not defined JAVAC_EXE if exist "C:\Program Files\Java\jdk-27.0.1.1\bin\javac.exe" set "JAVAC_EXE=C:\Program Files\Java\jdk-27.0.1.1\bin\javac.exe"

@@ -1299,7 +1299,7 @@ public class MrBlue {
                 dataArray = (JSONArray) JSONValue.parse(rs.getString("LearnSkill"));
                 player.LearnSkill.Time = Long.parseLong(String.valueOf(dataArray.get(0)));
                 player.LearnSkill.ItemTemplateSkillId = Short.parseShort(String.valueOf(dataArray.get(1)));
-                player.LearnSkill.Potential = Integer.parseInt(String.valueOf(dataArray.get(2)));
+                player.LearnSkill.Potential = Long.parseLong(String.valueOf(dataArray.get(2)));
 
             } catch (Exception e) {
             }

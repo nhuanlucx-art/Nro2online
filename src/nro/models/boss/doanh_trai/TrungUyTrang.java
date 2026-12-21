@@ -11,7 +11,9 @@ import static nro.models.consts.BossType.PHOBANDT;
 import nro.models.consts.ConstRatio;
 import nro.models.map.ItemMap;
 import nro.models.map.Zone;
+import nro.models.map.phoban.RedRibbonHQ;
 import nro.models.player.Player;
+import nro.models.player.Pet;
 import nro.models.skill.Skill;
 import nro.models.services.EffectSkillService;
 import nro.models.services.PlayerService;
@@ -56,6 +58,21 @@ public class TrungUyTrang extends Boss {
                 this.zone.map.yPhysicInTop(this.location.x, this.location.y - 24), plKill.id);
         Service.gI().dropItemMap(this.zone, ball);
         TaskService.gI().checkDoneTaskKillBoss(plKill, this);
+        Player killer = plKill instanceof Pet ? ((Pet) plKill).master : plKill;
+        if (killer == null || killer.clan == null) {
+            return;
+        }
+        RedRibbonHQ camp = killer.clan.doanhTrai;
+        if (camp == null || camp.getMapById(this.zone.map.mapId) != this.zone) {
+            return;
+        }
+        for (Zone zone : camp.getZones()) {
+            for (Player member : zone.getPlayers().toArray(Player[]::new)) {
+                if (member != null && member.zone == zone && member.clan == killer.clan) {
+                    TaskService.gI().checkDoneTaskKillTrungUyTrang(member);
+                }
+            }
+        }
     }
 
     @Override

@@ -58,6 +58,7 @@ import nro.models.npc_list.GokuSSJ2;
 import nro.models.services.ClanService;
 import nro.models.services.Service;
 import nro.models.services.ItemService;
+import nro.models.shop.ShopService;
 import nro.models.services_dungeon.NgocRongNamecService;
 import nro.models.services.IntrinsicService;
 import nro.models.services.InventoryService;
@@ -524,12 +525,9 @@ public class NpcFactory {
                     case 671 -> {
                         switch (select) {
                             case 0 -> {
-                                long[] time = new long[]{900000, 1800000, 3600000, 86400000, 259200000, 604800000, 1296000000};
-                                var bb = ItemService.gI().getTemplate(player.LearnSkill.ItemTemplateSkillId);
-                                String[] subName = bb.name.split("");
-                                byte level = Byte.parseByte(subName[subName.length - 1]);
-                                player.LearnSkill.Time = time[level - 1] + System.currentTimeMillis();
-                                player.nPoint.tiemNang -= player.LearnSkill.Potential;
+                                if (!ShopService.gI().confirmSkillLearning(player)) {
+                                    break;
+                                }
                                 Service.gI().point(player);
                                 Service.gI().ClosePanel(player);
                                 NpcService.gI().createTutorial(player, NpcService.gI().getAvatar(13 + player.gender), "Con đã học thành công, hãy cố gắng chờ đợi nha");

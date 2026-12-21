@@ -482,6 +482,12 @@ public class TaskService {
         }
     }
 
+    public void checkDoneTaskKillTrungUyTrang(Player player) {
+        if (player != null && player.isPl()) {
+            doneTask(player, ConstTask.TASK_16_4);
+        }
+    }
+
     public void checkDoneTaskKillMob(Player player, Mob mob) {
         if (!player.isBoss && !player.isBot && !player.isPet) {
             switch (mob.tempId) {

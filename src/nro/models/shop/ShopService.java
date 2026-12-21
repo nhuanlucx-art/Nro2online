@@ -297,12 +297,7 @@ public class ShopService {
                         String[] subName = itemShop.temp.name.split("");
                         byte level = Byte.parseByte(subName[subName.length - 1]);
 
-                        var skillTemplateId = SkillUtil.getTempSkillSkillByItemID(itemShop.temp.id);
-                        var costPotential = SkillUtil.findSkillTemplate(skillTemplateId).skillss.stream()
-                                .filter(s -> s.point == level)
-                                .findFirst()
-                                .map(s -> (int) s.powRequire) // Ép kiểu Long -> int
-                                .orElse(0); // Giá trị mặc định là int
+                        var costPotential = skillPotentialCost(itemShop.temp.id, level);
                         msg.writer().writeLong(costPotential);
 
                         msg.writer().writeByte(itemShop.options.size());
@@ -608,13 +603,18 @@ public class ShopService {
             Service.gI().sendThongBao(pl, "Sức mạnh của bạn không đủ");
             return;
         }
-        if (pl.nPoint.tiemNang < is.cost) {
+        String[] subName = is.temp.name.split("");
+        byte level = Byte.parseByte(subName[subName.length - 1]);
+        long potential = skillPotentialCost(is.temp.id, level);
+        if (potential <= 0) {
+            Service.gI().sendThongBao(pl, "Không thể học kỹ năng này");
+            return;
+        }
+        if (pl.nPoint.tiemNang < potential) {
             Service.gI().sendThongBao(pl, "Bạn không đủ tiềm năng để học chiêu thức này");
             return;
         }
         var skillPlayer = pl.playerSkill.getSkillbyId(SkillUtil.getSkillByItemID(pl, is.temp.id).template.id);
-        String[] subName = is.temp.name.split("");
-        byte level = Byte.parseByte(subName[subName.length - 1]);
         if (skillPlayer != null) {
 
             if (skillPlayer.point >= level) {
@@ -651,19 +651,55 @@ public class ShopService {
                 timeStudy = TimeUtil.convertMillisecondToDay(timeLong);
                 break;
         }
-        var skillTemplateId = SkillUtil.getTempSkillSkillByItemID(is.temp.id);
-
-        var potential = SkillUtil.findSkillTemplate(skillTemplateId).skillss.stream()
-                .filter(s -> s.point == level)
-                .findFirst()
-                .map(s -> (int) s.powRequire) // Ép kiểu Long -> int
-                .orElse(0); // Giá trị mặc định là int
         String text = "Con có muốn học kỹ năng " + SkillUtil.findSkillTemplate(SkillUtil.getTempSkillSkillByItemID(is.temp.id)).name + " cấp " + level + "\nCần " + potential + " điểm tiềm năng và thời gian học là " + timeStudy;
         pl.LearnSkill.ItemTemplateSkillId = is.temp.id;
         pl.LearnSkill.Time = -1;
         pl.LearnSkill.Potential = potential;
 
         NpcService.gI().createMenuConMeo(pl, 671, NpcService.gI().getAvatar(13 + pl.gender), text, menus);
+    }
+
+    public static long skillPotentialCost(int itemTemplateId, int level) {
+        var template = SkillUtil.findSkillTemplate(SkillUtil.getTempSkillSkillByItemID(itemTemplateId));
+        if (template == null || template.skillss == null) {
+            return -1;
+        }
+        long cost = template.skillss.stream()
+                .filter(skill -> skill.point == level)
+                .mapToLong(skill -> skill.powRequire)
+                .findFirst()
+                .orElse(-1);
+        return cost > 0 ? cost : -1;
+    }
+
+    public boolean confirmSkillLearning(Player player) {
+        short itemId = player.LearnSkill.ItemTemplateSkillId;
+        var item = itemId < 0 || itemId >= Manager.ITEM_TEMPLATES.size()
+                ? null : ItemService.gI().getTemplate(itemId);
+        if (player.LearnSkill.Time != -1 || item == null || item.name == null || item.name.isEmpty()) {
+            Service.gI().sendThongBao(player, "Không thể học kỹ năng này");
+            return false;
+        }
+        char lastChar = item.name.charAt(item.name.length() - 1);
+        int level = Character.digit(lastChar, 10);
+        long[] times = {900000, 1800000, 3600000, 86400000, 259200000, 604800000, 1296000000};
+        long cost = skillPotentialCost(itemId, level);
+        if (level < 1 || level > times.length || cost <= 0 || cost != player.LearnSkill.Potential
+                || player.BoughtSkill.contains((int) itemId)) {
+            Service.gI().sendThongBao(player, "Không thể học kỹ năng này");
+            return false;
+        }
+        if (player.nPoint.power < item.strRequire) {
+            Service.gI().sendThongBao(player, "Sức mạnh của bạn không đủ");
+            return false;
+        }
+        if (player.nPoint.tiemNang < cost) {
+            Service.gI().sendThongBao(player, "Bạn không đủ tiềm năng để học chiêu thức này");
+            return false;
+        }
+        player.nPoint.tiemNang -= cost;
+        player.LearnSkill.Time = System.currentTimeMillis() + times[level - 1];
+        return true;
     }
 
     public void buyItem(Player player, int itemTempId) {
