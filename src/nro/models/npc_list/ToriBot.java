@@ -2,12 +2,12 @@ package nro.models.npc_list;
 
 import nro.models.item.Item;
 import nro.models.item.Item.ItemOption;
+import nro.models.consts.ConstItem;
 import nro.models.npc.Npc;
 import nro.models.player.Player;
 import nro.models.database.PlayerDAO;
 import nro.models.services.InventoryService;
 import nro.models.services.ItemService;
-import nro.models.services.PetService;
 import nro.models.services.Service;
 import java.time.LocalDateTime;
 import java.time.YearMonth;
@@ -84,19 +84,19 @@ public class ToriBot extends Npc {
             case 0 -> {
                 switch (select) {
                     case 0 ->
-                        createOtherMenu(pl, 1, "Nâng cấp VIP 1 bạn sẽ nhận được\n Mở Khóa Thành Viên !\n110 thỏi vàng, 1 phiếu giảm giá 80%\n1 Cải Trang Pan Vip 3 ngày\n1 Ván Bay Té Nước Vĩnh Viễn\n1 viên đá bảo vệ\nPet Heo hsd 3 ngày",
+                        createOtherMenu(pl, 1, "Nâng cấp VIP 1 bạn sẽ nhận được\nMở Khóa Thành Viên !\n110 thỏi vàng, 1 phiếu giảm giá 80%\n1 Cải Trang Pan Vip 3 ngày\n1 Ván Bay Té Nước vĩnh viễn\n1 viên đá bảo vệ\nPet Heo hsd 3 ngày",
                                 "9.999\nđiểm mùa [" + pl.getSession().vnd + "]",
                                 "Đóng");
                     case 1 ->
-                        createOtherMenu(pl, 2, "Nâng cấp VIP 2 bạn sẽ nhận được\nMở Khóa Thành Viên !\n550 thỏi vàng, 5 phiếu giảm giá 80%\nThú cưỡi ve sầu xên hsd 14 ngày\n5 viên đá bảo vệ\nPet Heo hsd 14 ngày\nBó Hoa Hồng Vĩnh Viễn\nCải trang thỏ buma hsd 14 ngày",
+                        createOtherMenu(pl, 2, "Nâng cấp VIP 2 bạn sẽ nhận được\nMở Khóa Thành Viên !\n550 thỏi vàng, 5 phiếu giảm giá 80%\nThú cưỡi cực VIP 14 ngày\n5 viên đá bảo vệ\nPet Heo hsd 14 ngày\nBó Hoa Hồng vĩnh viễn\nCải trang thỏ buma hsd 14 ngày",
                                 "49.999\nđiềm mùa [" + pl.getSession().vnd + "]",
                                 "Đóng");
                     case 2 ->
-                        createOtherMenu(pl, 3, "Nâng cấp VIP 3 bạn sẽ nhận được\nMở Khóa Thành Viên !\n1100 thỏi vàng, 10 phiếu giảm giá 80%\nThú cưỡi ve sầu xên vĩnh viễn\n10 viên đá bảo vệ\nPet Heo vĩnh viễn\nBó Hoa Vàng vĩnh viễn\n2 viên capsule kích hoạt\n10 thẻ đội trưởng vàng\nCải trang thỏ buma vĩnh viễn",
+                        createOtherMenu(pl, 3, "Nâng cấp VIP 3 bạn sẽ nhận được\nMở Khóa Thành Viên !\n1100 thỏi vàng, 10 phiếu giảm giá 80%\nThú cưỡi cực VIP vĩnh viễn\n10 viên đá bảo vệ\nPet Heo vĩnh viễn\nBó Hoa Vàng vĩnh viễn\nCải trang thỏ buma vĩnh viễn",
                                 "99.999\nđiềm mùa [" + pl.getSession().vnd + "]",
                                 "Đóng");
                     case 3 ->
-                        createOtherMenu(pl, 4, "Nâng cấp VIP 4 bạn sẽ nhận được\nMở Khóa Thành Viên !\n2300 thỏi vàng, 20 phiếu giảm giá 80%\n1 Kiếm Z Vĩnh Viễn\nCải Trang Broly SSJ4 Vĩnh Viễn\n20 viên đá bảo vệ\nTàu ngầm cam 19 vĩnh viễn\nPet Cerberus vĩnh viễn\n5 viên capsule kích hoạt\n20 thẻ rồng thần",
+                        createOtherMenu(pl, 4, "Nâng cấp VIP 4 bạn sẽ nhận được\nMở Khóa Thành Viên !\n2300 thỏi vàng, 20 phiếu giảm giá 80%\n1 Quả Trứng\n1 Kiếm Z vĩnh viễn\nCải Trang Broly SSJ4 vĩnh viễn\n20 viên đá bảo vệ\nThú cưỡi cực VIP vĩnh viễn\nPet Cerberus vĩnh viễn",
                                 "299.999\nđiềm mùa [" + pl.getSession().vnd + "]",
                                 "Đóng");
                 }
@@ -169,10 +169,10 @@ public class ToriBot extends Npc {
 
     private int getRequiredVipBagSlots(int vipLevel) {
         return switch (vipLevel) {
-            case 1 -> 8;
-            case 2 -> 6;
-            case 3 -> 8;
-            case 4 -> 9;
+            case 1 -> 6;
+            case 2 -> 7;
+            case 3 -> 7;
+            case 4 -> 8;
             default -> throw new IllegalArgumentException("Invalid VIP level: " + vipLevel);
         };
     }
@@ -223,11 +223,11 @@ public class ToriBot extends Npc {
 
         Item coupon = ItemService.gI().createNewItem((short) 459, 5);
 
-        Item mount = ItemService.gI().createNewItem((short) 1253);
+        Item mount = ItemService.gI().createNewItem((short) ConstItem.THU_CUOI_CUC_VIP);
         mount.itemOptions.add(new ItemOption(50, 12));
         mount.itemOptions.add(new ItemOption(77, 12));
         mount.itemOptions.add(new ItemOption(103, 12));
-        mount.itemOptions.add(new ItemOption(93, 14)); // HSD 30 ngày
+        mount.itemOptions.add(new ItemOption(93, 14)); // HSD 14 ngày
 
         Item pet = ItemService.gI().createNewItem((short) 1256);
         pet.itemOptions.add(new ItemOption(50, 12));
@@ -268,7 +268,7 @@ public class ToriBot extends Npc {
 
         Item coupon = ItemService.gI().createNewItem((short) 459, 10);
 
-        Item mount = ItemService.gI().createNewItem((short) 1252);
+        Item mount = ItemService.gI().createNewItem((short) ConstItem.THU_CUOI_CUC_VIP);
         mount.itemOptions.add(new ItemOption(50, 12));
         mount.itemOptions.add(new ItemOption(77, 12));
         mount.itemOptions.add(new ItemOption(103, 12));
@@ -293,11 +293,6 @@ public class ToriBot extends Npc {
         CaiTrang.itemOptions.add(new ItemOption(77, 24));
         CaiTrang.itemOptions.add(new ItemOption(117, 15));
 
-        Item capsule = ItemService.gI().createNewItem((short) 1655, 2);
-        capsule.itemOptions.add(new ItemOption(30, 0));
-        
-        Item captainCard = ItemService.gI().createNewItem((short) 956, 10);
-
         InventoryService.gI().addItemBag(pl, gold);
         InventoryService.gI().addItemBag(pl, coupon);
         InventoryService.gI().addItemBag(pl, mount);
@@ -305,8 +300,6 @@ public class ToriBot extends Npc {
         InventoryService.gI().addItemBag(pl, hammer);
         InventoryService.gI().addItemBag(pl, protectStone);
         InventoryService.gI().addItemBag(pl, CaiTrang);
-        InventoryService.gI().addItemBag(pl, capsule);
-        InventoryService.gI().addItemBag(pl, captainCard);
 
         InventoryService.gI().sendItemBags(pl);
     }
@@ -320,11 +313,11 @@ public class ToriBot extends Npc {
 
         Item protectStone = ItemService.gI().createNewItem((short) 987, 20);
 
-        Item submarine = ItemService.gI().createNewItem((short) 1554); // tàu ngầm cam 19 vĩnh viễn
-        submarine.itemOptions.add(new ItemOption(50, 15));
-        submarine.itemOptions.add(new ItemOption(77, 15));
-        submarine.itemOptions.add(new ItemOption(103, 15));
-        submarine.itemOptions.add(new ItemOption(14, 10));
+        Item mount = ItemService.gI().createNewItem((short) ConstItem.THU_CUOI_CUC_VIP);
+        mount.itemOptions.add(new ItemOption(50, 15));
+        mount.itemOptions.add(new ItemOption(77, 15));
+        mount.itemOptions.add(new ItemOption(103, 15));
+        mount.itemOptions.add(new ItemOption(14, 10));
 
         Item petDragon = ItemService.gI().createNewItem((short) 1654); // pet rồng nhí vĩnh viễn
         petDragon.itemOptions.add(new ItemOption(50, 13));
@@ -346,21 +339,14 @@ public class ToriBot extends Npc {
         CaiTrang.itemOptions.add(new ItemOption(106, 25)); // Kháng tất cả
         CaiTrang.itemOptions.add(new ItemOption(30, 25));
 
-        Item capsule = ItemService.gI().createNewItem((short) 1655, 5); // 5 viên capsule kích hoạt
-        capsule.itemOptions.add(new ItemOption(30, 0));
-
-        Item dragonCard = ItemService.gI().createNewItem((short) 1204, 20); // 20 thẻ rồng thần
-
         InventoryService.gI().addItemBag(pl, gold);
         InventoryService.gI().addItemBag(pl, coupon);
         InventoryService.gI().addItemBag(pl, mabuSidekick);
         InventoryService.gI().addItemBag(pl, protectStone);
-        InventoryService.gI().addItemBag(pl, submarine);
+        InventoryService.gI().addItemBag(pl, mount);
         InventoryService.gI().addItemBag(pl, petDragon);
         InventoryService.gI().addItemBag(pl, hammer);
         InventoryService.gI().addItemBag(pl, CaiTrang);
-        InventoryService.gI().addItemBag(pl, capsule);
-        InventoryService.gI().addItemBag(pl, dragonCard);
 
         InventoryService.gI().sendItemBags(pl);
     }

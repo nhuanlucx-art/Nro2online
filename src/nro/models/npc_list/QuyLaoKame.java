@@ -91,10 +91,13 @@ public class QuyLaoKame extends Npc {
     public void openBaseMenu(Player player) {
         Item ruacon = InventoryService.gI().findItemBag(player, 874);
         if (canOpenNpc(player)) {
+            if (player.LearnSkill.Time != -1 && player.LearnSkill.Time <= System.currentTimeMillis()) {
+                learnSkill(player);
+            }
             ArrayList<String> menu = new ArrayList<>();
             if (!player.canReward) {
                 menu.add("Nói\nchuyện");
-                menu.add("Đổi điểm\nsự kiện\n[" + player.event.getEventPoint() + "]");
+                // Tạm ẩn shop đổi điểm sự kiện tại Quy Lão Kame.
                // menu.add("Nhận quà\nKOL");
              //  menu.add("Nhận quà\nKOL VIP");
                 if (ruacon != null && ruacon.quantity >= 1) {
@@ -161,31 +164,12 @@ public class QuyLaoKame extends Npc {
                 handleTalk(player);
                 break;
             case 1:
-                ShopService.gI().opendShop(player, "SHOP_DOI_DIEM", false);
-                break;
-            case 2:
                 handleTradeRuacon(player);
                 break;
         }
     }
 
     private void handleTalk(Player player) {
-        if (player.LearnSkill.Time != -1 && player.LearnSkill.Time <= System.currentTimeMillis()) {
-            player.LearnSkill.Time = -1;
-            try {
-                var curSkill = SkillUtil.createSkill(SkillUtil.getTempSkillSkillByItemID(player.LearnSkill.ItemTemplateSkillId), SkillUtil.getSkillByItemID(player, player.LearnSkill.ItemTemplateSkillId).point);
-                player.BoughtSkill.add((int) player.LearnSkill.ItemTemplateSkillId);
-                SkillUtil.setSkill(player, curSkill);
-                var msg = Service.gI().messageSubCommand((byte) 62);
-                msg.writer().writeShort(curSkill.skillId);
-                player.sendMessage(msg);
-                msg.cleanup();
-                PlayerService.gI().sendInfoHpMpMoney(player);
-            } catch (Exception e) {
-                Logger.log(e.toString());
-            }
-        }
-
         ArrayList<String> menu = new ArrayList<>();
         menu.add("Nhiệm vụ");
         menu.add("Học\nKỹ năng");
@@ -212,26 +196,57 @@ public class QuyLaoKame extends Npc {
             "Đồng ý", "Từ chối");
     }
 
-    private void learnSkill(Player player) {
+    private boolean learnSkill(Player player) {
         try {
-            String[] subName = ItemService.gI().getTemplate(player.LearnSkill.ItemTemplateSkillId).name.split("");
-            byte level = Byte.parseByte(subName[subName.length - 1]);
-            Skill curSkill = SkillUtil.createSkill(SkillUtil.getTempSkillSkillByItemID(player.LearnSkill.ItemTemplateSkillId), level);
-            player.BoughtSkill.add((int) player.LearnSkill.ItemTemplateSkillId);
-            SkillUtil.setSkill(player, curSkill);
-            var msg = Service.gI().messageSubCommand((byte) 62);
-            msg.writer().writeShort(curSkill.skillId);
-            player.sendMessage(msg);
-            msg.cleanup();
-            PlayerService.gI().sendInfoHpMpMoney(player);
+            short itemId = player.LearnSkill.ItemTemplateSkillId;
+            String name = ItemService.gI().getTemplate(itemId).name;
+            int level = Character.digit(name.charAt(name.length() - 1), 10);
+            Skill curSkill = SkillUtil.createSkill(SkillUtil.getTempSkillSkillByItemID(itemId), level);
+            if (curSkill == null) {
+                Service.gI().sendThongBao(player, "Không thể hoàn tất học kỹ năng này.");
+                return false;
+            }
+            Skill previousSkill = SkillUtil.getSkillByItemID(player, itemId);
+            if (previousSkill == null || previousSkill.point < level) {
+                SkillUtil.setSkill(player, curSkill);
+                if (player.playerSkill.skillSelect != null
+                        && player.playerSkill.skillSelect.template.id == curSkill.template.id) {
+                    player.playerSkill.skillSelect = curSkill;
+                }
+            }
+            if (!player.BoughtSkill.contains((int) itemId)) {
+                player.BoughtSkill.add((int) itemId);
+            }
+            player.LearnSkill.Time = -1;
+            player.LearnSkill.Potential = 0;
+            try {
+                var msg = Service.gI().messageSubCommand((byte) 62);
+                msg.writer().writeShort(previousSkill != null && previousSkill.point >= level
+                        ? previousSkill.skillId : curSkill.skillId);
+                player.sendMessage(msg);
+                msg.cleanup();
+                PlayerService.gI().sendInfoHpMpMoney(player);
+            } catch (Exception e) {
+                Logger.logException(QuyLaoKame.class, e);
+            }
+            return true;
         } catch (Exception e) {
-            Logger.log(e.toString());
+            Logger.logException(QuyLaoKame.class, e);
+            Service.gI().sendThongBao(player, "Không thể hoàn tất học kỹ năng này. Hãy thử lại.");
+            return false;
         }
     }
 
     private void handleMenu12(Player player, int select) {
         switch (select) {
             case 0 -> {
+                if (player.LearnSkill.Time == -1) {
+                    return;
+                }
+                if (player.LearnSkill.Time <= System.currentTimeMillis()) {
+                    learnSkill(player);
+                    return;
+                }
                 var time = player.LearnSkill.Time - System.currentTimeMillis();
                 var ngoc = 5;
                 if (time / 600_000 >= 2) {
@@ -241,9 +256,10 @@ public class QuyLaoKame extends Npc {
                     Service.gI().sendThongBao(player, "Bạn không có đủ ngọc");
                     return;
                 }
-                player.inventory.subGem(ngoc);
-                player.LearnSkill.Time = -1;
-                learnSkill(player);
+                if (learnSkill(player)) {
+                    player.inventory.subGem(ngoc);
+                    PlayerService.gI().sendInfoHpMpMoney(player);
+                }
             }
             case 1 ->
                 createOtherMenu(player, 13, "Con có muốn huỷ học kỹ năng này và nhận lại 50% số tiềm năng không ?", "Ok", "Đóng");

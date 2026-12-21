@@ -175,6 +175,7 @@ public class ConstNpc {
     public static final int SANTA_PGG = 601;
     public static final int SANTA_NOEL_HAT = 602;
     public static final int CONFIRM_CHRISTMAS_PICKUP = 603;
+    public static final int SANTA_EXCHANGE = 604;
 
     //index than vu tru
     public static final int MENU_DI_CHUYEN = 500;

@@ -4,6 +4,7 @@ import nro.models.clan.Clan;
 import nro.models.clan.ClanMember;
 import nro.models.data.LocalManager;
 import nro.models.consts.ConstNpc;
+import nro.models.consts.ConstItem;
 import nro.models.database.PlayerDAO;
 import nro.models.item.Item;
 import nro.models.map.Zone;
@@ -144,70 +145,11 @@ public class Input {
                 }
 
                 case TRADE_GOLD -> {
-                    int cuantity1 = Integer.parseInt(text[0]);
-                    if (!player.getSession().actived) {
-                        Service.gI().sendThongBao(player, "Vui lòng kích hoạt tài khoản!");
-                        break;
-                    }
-                    if (cuantity1 < 10000 || cuantity1 > 5_000_000) {
-                        Service.gI().sendThongBao(player, "Tối thiểu 10.000Đ và tối đa 5.000.000Đ");
-                        break;
-                    }
-                    if (player.getSession().vnd < cuantity1) {
-                        Service.gI().sendThongBao(player, "Số dư không đủ, vui lòng nạp thêm");
-                    } else {
-                        PlayerDAO.subvnd(player, cuantity1);
-
-                        int soLuongThoiVang = (cuantity1 / 1000) * 4;
-                        Item item457 = ItemService.gI().createNewItem((short) 457, soLuongThoiVang);
-                        InventoryService.gI().addItemBag(player, item457);
-
-                        int soLuongVe = (cuantity1 / 10000) * 10;
-                        Item item718 = ItemService.gI().createNewItem((short) 718, soLuongVe);
-                        InventoryService.gI().addItemBag(player, item718);
-
-                        InventoryService.gI().sendItemBags(player);
-
-                        BadgesTaskService.updateCountBagesTask(player, ConstTaskBadges.DAI_GIA_MOI_NHU, cuantity1);
-                        BadgesTaskService.updateCountBagesTask(player, ConstTaskBadges.EM_XINH_EM_DEP, cuantity1);
-
-                        int eventPointBonus = (cuantity1 / 10000) * 50;
-                        player.event.addEventPoint(eventPointBonus);
-
-                        Service.gI().sendThongBao(player, "Bạn nhận thêm " + eventPointBonus + " điểm sự kiện!");
-                        Service.gI().sendThongBao(player, "Đã đổi thành công. Bạn nhận được " + soLuongThoiVang + " thỏi vàng và " + soLuongVe + " vé tặng ngọc.");
-                    }
+                    exchangeVnd(player, text, true);
                 }
 
                 case TRADE_GEM -> {
-                    int quantity = Integer.parseInt(text[0]);
-                    if (quantity < 10000 || quantity > 5_000_000) {
-                        Service.gI().sendThongBao(player, "Tối thiểu 10.000Đ và tối đa 5.000.000Đ");
-                        break;
-                    }
-                    if (player.getSession().vnd < quantity) {
-                        Service.gI().sendThongBao(player, "Số dư không đủ, vui lòng nạp thêm");
-                    } else {
-                        PlayerDAO.subvnd(player, quantity);
-
-                        player.inventory.gem += quantity;
-                        Service.gI().sendMoney(player);
-
-                        int soLuongVe = (quantity / 10000) * 10;
-                        Item item718 = ItemService.gI().createNewItem((short) 718, soLuongVe);
-                        InventoryService.gI().addItemBag(player, item718);
-
-                        InventoryService.gI().sendItemBags(player);
-
-                        BadgesTaskService.updateCountBagesTask(player, ConstTaskBadges.DAI_GIA_MOI_NHU, quantity);
-                        BadgesTaskService.updateCountBagesTask(player, ConstTaskBadges.EM_XINH_EM_DEP, quantity);
-
-                        int eventPointBonus = (quantity / 10000) * 50;
-                        player.event.addEventPoint(eventPointBonus);
-
-                        Service.gI().sendThongBao(player, "Bạn nhận thêm " + eventPointBonus + " điểm sự kiện!");
-                        Service.gI().sendThongBao(player, "Đã nạp thành công. Bạn nhận được " + quantity + " ngọc và " + soLuongVe + " vé tặng ngọc.");
-                    }
+                    exchangeVnd(player, text, false);
                 }
 
                 case SEND_ITEM_OP -> {
@@ -678,11 +620,88 @@ public class Input {
     }
 
     public void createFormTradeGold(Player pl) {
-        createForm(pl, TRADE_GOLD, "Tỉ lệ quy đổi: 10.000 vnđ = 40 Thỏi vàng \n Số dư hiện tại: " + pl.getSession().vnd, new SubInput("Số lượng", NUMERIC));
+        createForm(pl, TRADE_GOLD, "10.000đ = 100 thỏi vàng. Nhập bội số 1.000đ (10.000đ - 5.000.000đ).\nSố dư VND: " + pl.getSession().vnd,
+                new SubInput("Số VND muốn đổi", NUMERIC));
     }
 
     public void createFormTradeGem(Player pl) {
-        createForm(pl, TRADE_GEM, "Tỉ lệ quy đổi: 10.000 vnđ = 10000 ngọc \n Số dư hiện tại: " + pl.getSession().vnd, new SubInput("Số lượng", NUMERIC));
+        createForm(pl, TRADE_GEM, "Tối đa 50.000đ: 1.000đ = 200 ngọc. Trên 50.000đ: 1.000đ = 300 ngọc. Cứ 100 ngọc nhận 1 vé tặng ngọc. Nhập bội số 1.000đ (10.000đ - 5.000.000đ).\nSố dư VND: " + pl.getSession().vnd,
+                new SubInput("Số VND muốn đổi", NUMERIC));
+    }
+
+    private void exchangeVnd(Player player, String[] input, boolean forGold) {
+        if (player.getSession() == null) {
+            return;
+        }
+        synchronized (player.getSession()) {
+            int formType = forGold ? TRADE_GOLD : TRADE_GEM;
+            if (player.idMark.getTypeInput() != formType) {
+                return;
+            }
+            // Mỗi form chỉ được xử lý một lần, kể cả khi client gửi lại gói tin.
+            player.idMark.setTypeInput(-1);
+
+            if (input.length != 1 || input[0] == null || !input[0].matches("[0-9]+")) {
+                Service.gI().sendThongBao(player, "Vui lòng nhập số VND hợp lệ.");
+                return;
+            }
+            int vnd;
+            try {
+                vnd = Integer.parseInt(input[0]);
+            } catch (NumberFormatException e) {
+                Service.gI().sendThongBao(player, "Số VND không hợp lệ.");
+                return;
+            }
+            if (vnd < 10_000 || vnd > 5_000_000 || vnd % 1_000 != 0) {
+                Service.gI().sendThongBao(player, "Chỉ được đổi bội số 1.000đ, từ 10.000đ đến 5.000.000đ.");
+                return;
+            }
+            if (player.getSession().vnd < vnd) {
+                Service.gI().sendThongBao(player, "Số dư VND không đủ.");
+                return;
+            }
+
+            int reward = forGold ? vnd / 100 : vnd / 1_000 * (vnd > 50_000 ? 300 : 200);
+            synchronized (player.inventory) {
+                InventoryService inventoryService = InventoryService.gI();
+                Item goldBar = null;
+                Item giftTicket = null;
+                if (forGold) {
+                    goldBar = ItemService.gI().createNewItem((short) ConstItem.THOI_VANG, reward);
+                    if (!inventoryService.canAddItemBag(player, goldBar)) {
+                        Service.gI().sendThongBao(player, "Hành trang không đủ chỗ để nhận thỏi vàng.");
+                        return;
+                    }
+                } else if ((long) player.inventory.gem + reward > Integer.MAX_VALUE) {
+                    Service.gI().sendThongBao(player, "Số ngọc sau quy đổi vượt giới hạn.");
+                    return;
+                } else {
+                    giftTicket = ItemService.gI().createNewItem((short) ConstItem.VE_TANG_NGOC, reward / 100);
+                    if (!inventoryService.canAddItemBag(player, giftTicket)) {
+                        Service.gI().sendThongBao(player, "Hành trang không đủ chỗ để nhận vé tặng ngọc.");
+                        return;
+                    }
+                }
+
+                if (!PlayerDAO.subvnd(player, vnd)) {
+                    Service.gI().sendThongBao(player, "Không thể trừ VND. Vui lòng kiểm tra số dư và thử lại.");
+                    return;
+                }
+                if (forGold) {
+                    inventoryService.addItemBag(player, goldBar);
+                    inventoryService.sendItemBags(player);
+                    Service.gI().sendThongBao(player, "Đã đổi " + vnd + "đ lấy " + reward + " thỏi vàng. Số dư: " + player.getSession().vnd + "đ.");
+                } else {
+                    inventoryService.addItemBag(player, giftTicket);
+                    player.inventory.gem += reward;
+                    Service.gI().sendMoney(player);
+                    inventoryService.sendItemBags(player);
+                    Service.gI().sendThongBao(player, "Đã đổi " + vnd + "đ lấy " + reward + " ngọc và nhận " + reward / 100 + " vé tặng ngọc vào hành trang. Số dư: " + player.getSession().vnd + "đ.");
+                }
+                BadgesTaskService.updateCountBagesTask(player, ConstTaskBadges.DAI_GIA_MOI_NHU, vnd);
+                BadgesTaskService.updateCountBagesTask(player, ConstTaskBadges.EM_XINH_EM_DEP, vnd);
+            }
+        }
     }
 
     public void createFormChangeName(Player pl, Player plChanged) {

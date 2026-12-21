@@ -29,6 +29,7 @@ public class Santa extends Npc {
         boolean discounted = coupon != null && coupon.quantity > 0;
         List<String> menu = new ArrayList<>();
         menu.add("Cửa hàng");
+        menu.add("Quy Đổi");
         if (discounted) {
             menu.add("Giảm giá\n80%");
         }
@@ -52,17 +53,29 @@ public class Santa extends Npc {
             }
             return;
         }
+        if (menu == ConstNpc.SANTA_EXCHANGE) {
+            if (select == 0) {
+                Input.gI().createFormTradeGold(player);
+            } else if (select == 1) {
+                Input.gI().createFormTradeGem(player);
+            }
+            return;
+        }
         boolean discounted = menu == ConstNpc.SANTA_PGG;
         if (!discounted && !player.idMark.isBaseMenu()) {
             return;
         }
         if (select == 0) {
             ShopService.gI().opendShop(player, "SANTA", false);
-        } else if (discounted && select == 1) {
+        } else if (select == 1) {
+            createOtherMenu(player, ConstNpc.SANTA_EXCHANGE,
+                    "Chọn loại quy đổi. Số dư hiện tại: " + player.getSession().vnd + "đ",
+                    "Đổi Vàng", "Đổi Ngọc");
+        } else if (discounted && select == 2) {
             ShopService.gI().opendShop(player, "SANTA_GIAM_GIA_1", false);
-        } else if (select == (discounted ? 2 : 1)) {
+        } else if (select == (discounted ? 3 : 2)) {
             Input.gI().createFormGiftCode(player);
-        } else if (Christmas.canExchangeHat() && select == (discounted ? 3 : 2)) {
+        } else if (Christmas.canExchangeHat() && select == (discounted ? 4 : 3)) {
             createOtherMenu(player, ConstNpc.SANTA_NOEL_HAT,
                     "Đổi 99 Kẹo giáng sinh lấy 1 Nón Noel Đỏ",
                     "Đổi cho\nsư phụ", "Đổi cho\nđệ tử");

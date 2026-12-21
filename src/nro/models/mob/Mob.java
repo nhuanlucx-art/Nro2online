@@ -690,7 +690,7 @@ public class Mob {
         }
         //========================Capsul Kì Bí========================
         if (player.itemTime.isUseMayDo
-                && (Util.isTrue(3, 100))
+                && (Util.isTrue(5, 100))
                 && this.tempId > 57 && this.tempId < 66) {
             list.add(new ItemMap(zone, 380, 1, x, yEnd, player.id));
         }
@@ -1085,7 +1085,7 @@ public class Mob {
         //    list.add(new ItemMap(zone, Util.nextInt(541, 542), 1, x, yEnd, player.id));
      //   }
 
-        if (this.zone.map.mapId >= 0 && wearsCrystalDropCostume(player) && Util.isTrue(30, 100)) {
+        if (this.zone.map.mapId >= 0 && wearsCrystalDropCostume(player) && Util.isTrue(5, 100)) {
             list.add(new ItemMap(Util.spl(zone, Util.nextInt(441, 447), 1, x, this.location.y, player.id)));
         }
 
@@ -1103,7 +1103,8 @@ public class Mob {
         }
         Item costume = wearer.inventory.itemsBody.get(5);
         return costume != null && costume.isNotNullItem()
-                && (costume.template.id == ConstItem.CAI_TRANG_XINBATO
+                && (costume.template.id == ConstItem.CAI_TRANG_O_DO
+                || costume.template.id == ConstItem.CAI_TRANG_XINBATO
                 || costume.template.id == ConstItem.CAI_TRANG_SOI_HEC_QUYN);
     }
 

@@ -1109,23 +1109,28 @@ public class PlayerDAO {
     }
 
     public static boolean subvnd(Player player, int num) {
-        PreparedStatement ps = null;
-        try (Connection con = LocalManager.getConnection();) {
-            if (player.getSession().vnd >= num) {
-            } else {
-                return false;
-            }
-            ps = con.prepareStatement("update account set vnd = vnd - ? where id = ?");
-            ps.setInt(1, num);
-            ps.setInt(2, player.getSession().userId);
-            ps.executeUpdate();
-            player.getSession().vnd -= num;
-
-        } catch (Exception e) {
-            Logger.logException(PlayerDAO.class, e, "Lỗi update vnd " + player.name);
+        if (player == null || player.getSession() == null || num <= 0) {
             return false;
         }
-        return true;
+        synchronized (player.getSession()) {
+            if (player.getSession().vnd < num) {
+                return false;
+            }
+            try (Connection con = LocalManager.getConnection();
+                    PreparedStatement ps = con.prepareStatement("update account set vnd = vnd - ? where id = ? and vnd >= ?")) {
+                ps.setInt(1, num);
+                ps.setInt(2, player.getSession().userId);
+                ps.setInt(3, num);
+                if (ps.executeUpdate() != 1) {
+                    return false;
+                }
+                player.getSession().vnd -= num;
+                return true;
+            } catch (Exception e) {
+                Logger.logException(PlayerDAO.class, e, "Lỗi update vnd " + player.name);
+                return false;
+            }
+        }
     }
 
     public static boolean MuaThanhVien(Player player, int num) {
